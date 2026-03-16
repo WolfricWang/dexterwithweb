@@ -7,9 +7,10 @@ Dexter is an autonomous financial research agent that thinks, plans, and learns 
 ## Table of Contents
 
 - [👋 Overview](#-overview)
+- [✨ Recent Optimizations](#-recent-optimizations)（本项目近期优化）
 - [✅ Prerequisites](#-prerequisites)
 - [💻 How to Install](#-how-to-install)
-- [🚀 How to Run](#-how-to-run)
+- [🚀 How to Run](#-how-to-run) (CLI + Web UI)
 - [📊 How to Evaluate](#-how-to-evaluate)
 - [🐛 How to Debug](#-how-to-debug)
 - [📱 How to Use with WhatsApp](#-how-to-use-with-whatsapp)
@@ -32,6 +33,22 @@ Dexter takes complex financial questions and turns them into clear, step-by-step
 
 <img width="1042" height="638" alt="Screenshot 2026-02-18 at 12 21 25 PM" src="https://github.com/user-attachments/assets/2a6334f9-863f-4bd2-a56f-923e42f4711e" />
 
+
+## ✨ Recent Optimizations
+
+基于 [CHANGELOG.md](CHANGELOG.md) 记录，本项目在 Web UI 与运维方面做了以下优化：
+
+| 日期 | 优化内容 |
+|------|----------|
+| **2026-03-04** | **用户权限系统**：支持 `admin` / `user` 角色，admin 可管理用户与 API Key，user 仅对话与切换模型；**扩展模型列表**：OpenAI/OpenRouter 预设增加 GPT-4o、Gemini、Kimi、Qwen、Claude、DeepSeek 等，并支持自定义模型 ID；**OpenRouter 路由修复**：自定义模型名（如 `google/gemini-3.1-pro-preview`）不再报 "model id invalid"；**Bun 超时修复**：`idleTimeout` 设为 255 秒，避免 LLM 长响应被截断。 |
+| **2026-03-03** | **中英双语 i18n**：完整国际化（`locales.ts` + `useI18n()`），默认英文，可切换 中文/EN，语言偏好持久化。 |
+| **2026-03-02** | **登录与用户管理**：登录页、默认账号 `admin`/`admin123`、SHA-256 密码存储、24h Token、多用户对话隔离；**亮色/暗色主题**：顶栏切换、偏好持久化、全组件适配；**新建对话 Bug 修复**：`sessionId` 变化时正确清空/加载会话。 |
+
+**部署与运维**（详见 CHANGELOG）：
+
+- **Nginx 反代**：与现有站点共用 80 端口，按 `server_name` 分流，示例配置见 `nginx-dexter.conf.example`。
+- **后台运行**：使用 `screen` + 日志输出到 `dexter.log`，断开 SSH 不退出。
+- **配置要点**：`WEB_PORT`、`WEB_CORS_ORIGINS`（域名访问时）、`.dexter/web-users.json` 用户数据、默认登录 `admin` / `admin123`。
 
 ## ✅ Prerequisites
 
@@ -93,9 +110,14 @@ cp env.example .env
 # Web Search (Exa preferred, Tavily fallback)
 # EXASEARCH_API_KEY=your-exa-api-key
 # TAVILY_API_KEY=your-tavily-api-key
+
+# Web UI server port (default 3002)
+# WEB_PORT=3002
 ```
 
 ## 🚀 How to Run
+
+### CLI (interactive)
 
 Run Dexter in interactive mode:
 ```bash
@@ -106,6 +128,32 @@ Or with watch mode for development:
 ```bash
 bun dev
 ```
+
+### Web UI
+
+Dexter includes a web chat interface with login, multi-turn conversations, model/settings, and i18n (English / 简体中文).
+
+**Production (single process, serves API + static frontend):**
+```bash
+# Build frontend once
+bun run web:build
+
+# Start server (default port 3002, set WEB_PORT in .env to change)
+bun run web
+```
+
+Then open `http://localhost:3002` in your browser. Create a user in **Settings → Users** if needed (no default account hint in UI).
+
+**Development (hot reload for frontend):**
+```bash
+# Terminal 1: backend
+bun run web
+
+# Terminal 2: Vite dev server
+bunx --bun vite --config src/web/client/vite.config.ts
+```
+
+Open `http://localhost:5173`; API calls are proxied to the backend. See [CHANGELOG.md](CHANGELOG.md) for the full development and maintenance guide.
 
 ## 📊 How to Evaluate
 

@@ -51,6 +51,10 @@
     "@babel/core": "^7.28.5",
     "@babel/preset-env": "^7.28.5",
     "@tailwindcss/vite": "^4.2.1",
+<<<<<<< HEAD
+=======
+    "@types/better-sqlite3": "^7.6.13",
+>>>>>>> b56421f (chore: update dependencies and add new scripts for web server and build process)
     "@types/bun": "latest",
     "@types/jest": "^29.5.14",
     "@types/qrcode-terminal": "^0.12.2",
